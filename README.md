@@ -1,2 +1,44 @@
-# wusper-parkour
-3D sunny urban railway parkour game inspired by Subway Surfers with real-time Cloudflare Durable Objects multiplayer, AI race, and 2P split-screen.
+# Wusper Parkour
+
+3D 陽光城市鐵道跑酷遊戲，致敬經典地鐵跑酷（Subway Surfers）玩法，並加入多人即時連線競速、生存淘汰賽、AI 多人競速與同機雙人分割畫面對戰。
+
+線上遊玩：[https://parkour.wusper.com](https://parkour.wusper.com)
+
+## 特色玩法
+
+- **經典三線鐵道跑酷**：三條鐵道無縫切換、跳躍、空中急降（Fast-Fall）、翻滾鑽越低矮路障、踏上斜坡攀爬車廂頂部、迎面疾駛的列車與擦撞絆倒追逐機制。
+- **完整道具與商店系統**：
+  - 噴射背包（Jetpack）：騰空飛越列車並收集高空金幣流。
+  - 金幣磁鐵（Coin Magnet）：自動吸附三條鐵道上的所有金幣。
+  - 彈簧跳躍鞋（Super Sneakers）：大幅提升跳躍高度，可直接躍上列車車頂。
+  - 街頭滑板（Hoverboard）：啟動護盾，碰撞障礙物時震飛周遭列車與路障保命。
+  - 雙倍積分（2x Multiplier）：得分翻倍。
+- **四位可解鎖角色**：阿凱（Kai）、小梅（Mei）、里歐（Leo）、花奈（Hana），搭配專屬美術頭像與 3D 外觀。
+- **多元多人模式**：
+  - **線上即時多人房間（Cloudflare Workers + Durable Objects）**：建立 4 碼房間、一鍵分享邀請連結或加入公開大廳，所有玩家在相同隨機種子（Seeded Track）賽道上同步奔跑，即時顯示對手 3D 身影與距離差。支援 **1500m / 3000m 競速賽** 與 **無盡生存淘汰賽**。
+  - **AI 多人競速**：單人也能立即與三位智慧 AI 跑者同場競速。
+  - **同機雙人對戰**：左右分割畫面，在同一副鍵盤上進行雙人同步對決。
+
+## 操作方式
+
+### 單人 / 線上多人 / AI 競速
+- **向左 / 向右換道**：`A` / `D` 或 `左` / `右` 方向鍵（手機可左右滑動）
+- **跳躍**：`W` 或 `上` 方向鍵（手機可向上滑動）
+- **翻滾 / 空中急降**：`S` 或 `下` 方向鍵（手機可向下滑動）
+- **啟動滑板**：`空白鍵` 或點擊右下角滑板按鈕
+- **暫停**：`P` 或 `Esc`
+
+### 同機雙人分割畫面
+- **玩家 1（左畫面）**：`W A S D` 移動 / 跳躍 / 翻滾，`Space` 啟動滑板
+- **玩家 2（右畫面）**：`方向鍵` 移動 / 跳躍 / 翻滾，`Enter` 啟動滑板
+
+## 專案架構
+
+- `public/`：純前端 Three.js 3D 遊戲引擎、程序化音效引擎、WebSocket 多人連線模組與所有客製化視覺貼圖與道具圖示。
+- `worker/index.js`：Cloudflare Workers + Durable Objects 即時多人房間與公開大廳伺服器。
+- `wrangler.toml`：Cloudflare Worker 部署設定檔。
+- `scripts/`：純 Python 自動化 GitHub 推送與 Cloudflare 部署腳本。
+
+## 授權條款
+
+本專案採用 [MIT License](LICENSE) 開源授權。

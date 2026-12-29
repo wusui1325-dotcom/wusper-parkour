@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wusper Parkour - 陽光城市鐵道跑酷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 3D Game Stage -->
+  <div id="game-stage">
+    <div id="viewport-single" class="viewport"></div>
+    <div id="viewport-split" class="viewport-split hidden">
+      <div class="split-pane">
+        <div class="split-label p1">玩家 1 (WASD + Space)</div>
+        <div class="split-hud" id="split-hud-1">0 m</div>
+        <div id="viewport-p1" class="viewport"></div>
+      </div>
+      <div class="split-divider"></div>
+      <div class="split-pane">
+        <div class="split-label p2">玩家 2 (方向鍵 + Enter)</div>
+        <div class="split-hud" id="split-hud-2">0 m</div>
+        <div id="viewport-p2" class="viewport"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <button id="btn-pause" class="hud-icon-btn" title="暫停 (P)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+        </button>
+        <button id="btn-mute" class="hud-icon-btn" title="音效開關">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+      </div>
+
+      <!-- Multiplayer Race Progress Bar -->
+      <div id="race-bar" class="race-bar hidden">
+        <div class="race-bar-meta">
+          <span id="race-rank-badge" class="rank-pill">第 1 名</span>
+          <span id="race-mode-tag">1500m 競速賽</span>
+          <span id="race-ping" class="ping-pill hidden">0 ms</span>
+        </div>
+        <div class="race-track-line" id="race-track-line"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill score-pill">
+          <span class="stat-label">分數</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill coin-pill">
+          <img src="assets/icon-coin.png" alt="金幣" class="pill-icon" />
+          <span id="hud-coins" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill dist-pill">
+          <span id="hud-dist" class="stat-value">0 m</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Power-up Timers -->
+    <div id="powerup-bar" class="powerup-bar"></div>
+
+    <!-- Bottom-Right Hoverboard Button -->
+    <button id="btn-hoverboard" class="hoverboard-fab" title="啟動滑板 (空白鍵)">
+      <img src="assets/icon-hoverboard.png" alt="滑板" />
+      <span id="hud-boards" class="fab-count">3</span>
+    </button>
+
+    <!-- Countdown Overlay -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div id="countdown-num" class="countdown-num">3</div>
+    </div>
+  </div>
+
+  <!-- Main Home Screen -->
+  <div id="screen-home" class="screen-overlay">
+    <div class="home-backdrop"></div>
+    <div class="home-container">
+      <header class="home-topbar">
+        <div class="brand-badge">
+          <span class="brand-title">WUSPER PARKOUR</span>
+          <span class="brand-sub">陽光城市鐵道跑酷</span>
+        </div>
+        <div class="wallet-strip">
+          <div class="wallet-item">
+            <img src="assets/icon-trophy.png" alt="最高分" />
+            <div>
+              <div class="wallet-label">最高紀錄</div>
+              <div id="home-best" class="wallet-val">0</div>
+            </div>
+          </div>
+          <div class="wallet-item">
+            <img src="assets/icon-coin.png" alt="金幣" />
+            <div>
+              <div class="wallet-label">持有金幣</div>
+              <div id="home-coins" class="wallet-val">0</div>
+            </div>
+          </div>
+          <div class="wallet-item">
+            <img src="assets/icon-hoverboard.png" alt="滑板" />
+            <div>
+              <div class="wallet-label">滑板庫存</div>
+              <div id="home-boards" class="wallet-val">3</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="home-hero-grid">
+        <section class="hero-card">
+          <img src="assets/hero-banner.jpg" alt="地鐵跑酷主視覺" class="hero-art" />
+          <div class="hero-caption">
+            <h1>躍上車頂，全速奔馳</h1>
+            <p>經典三線鐵道跑酷全面升級：線上即時多人同圖競速、生存淘汰賽、AI 跑者對決與同機雙人分割畫面。</p>
+          </div>
+        </section>
+
+        <section class="action-panel">
+          <div class="player-profile-box">
+            <img id="home-avatar" src="assets/char-kai.png" alt="目前角色" class="profile-avatar" />
+            <div class="profile-fields">
+              <label for="player-name-input">跑者暱稱</label>
+              <input id="player-name-input" type="text" maxlength="14" placeholder="輸入你的跑者名稱" />
+            </div>
+          </div>
+
+          <button id="btn-play-solo" class="btn-arcade btn-red btn-lg">
+            <span>單人無盡跑酷</span>
+            <small>經典地鐵跑酷玩法，刷新最高紀錄</small>
+          </button>
+
+          <button id="btn-open-mp" class="btn-arcade btn-blue btn-lg">
+            <span>多人連線對戰</span>
+            <small>開房邀友、公開大廳即時競速與生存賽</small>
+          </button>
+
+          <div class="action-row-2">
+            <button id="btn-play-ai" class="btn-arcade btn-amber">
+              <span>AI 多人競速</span>
+              <small>立即與 3 位 AI 同場衝刺</small>
+            </button>
+            <button id="btn-play-split" class="btn-arcade btn-green">
+              <span>同機雙人對戰</span>
+              <small>左右分割畫面雙人同樂</small>
+            </button>
+          </div>
+
+          <button id="btn-open-shop" class="btn-arcade btn-cream">
+            <span>角色與道具商店</span>
+            <small>解鎖 4 位跑者、補充滑板與升級道具時間</small>
+          </button>
+
+          <div class="controls-hint">
+            <span><strong>操作說明：</strong>WASD 或方向鍵移動 / 跳躍 / 翻滾（手機支援滑動），空白鍵啟動滑板護盾。</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Multiplayer Modal -->
+  <div id="modal-mp" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <img src="assets/icon-trophy.png" alt="多人對戰" class="modal-icon" />
+          <h2>多人連線大廳</h2>
+        </div>
+        <button class="modal-close" data-close="modal-mp">關閉</button>
+      </div>
+
+      <!-- Lobby Tabs (before joining a room) -->
+      <div id="mp-lobby-view">
+        <div class="mp-grid">
+          <div class="mp-box">
+            <h3>建立新房間</h3>
+            <div class="form-group">
+              <label>對戰模式</label>
+              <div class="seg-control">
+                <button type="button" class="seg-btn active" data-mp-mode="race">終點競速賽</button>
+                <button type="button" class="seg-btn" data-mp-mode="survival">無盡生存賽</button>
+              </div>
+            </div>
+            <div class="form-group" id="mp-dist-group">
+              <label>賽道距離</label>
+              <div class="seg-control">
+                <button type="button" class="seg-btn active" data-mp-dist="1500">1500 公尺</button>
+                <button type="button" class="seg-btn" data-mp-dist="3000">3000 公尺</button>
+              </div>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="mp-public-check" checked />
+              <span>公開房間（顯示於公開大廳列表）</span>
+            </label>
+            <button id="btn-mp-create" class="btn-arcade btn-red">建立房間並進入</button>
+          </div>
+
+          <div class="mp-box">
+            <h3>輸入代碼加入</h3>
+            <div class="form-group">
+              <label for="mp-code-input">4 碼房間代碼</label>
+              <div class="inline-input-row">
+                <input id="mp-code-input" type="text" maxlength="6" placeholder="例如 RAIL" />
+                <button id="btn-mp-join" class="btn-arcade btn-blue">加入</button>
+              </div>
+            </div>
+
+            <div class="public-rooms-head">
+              <h3>公開房間列表</h3>
+              <button id="btn-mp-refresh" class="btn-small">重新整理</button>
+            </div>
+            <div id="mp-public-list" class="public-rooms-list">
+              <div class="empty-note">載入中...</div>
+            </div>
+          </div>
+        </div>
+        <div id="mp-error-msg" class="error-banner hidden"></div>
+      </div>
+
+      <!-- Waiting Room View (after joining a room) -->
+      <div id="mp-room-view" class="hidden">
+        <div class="room-banner">
+          <div>
+            <div class="room-code-label">房間代碼</div>
+            <div id="room-code-display" class="room-code-big">----</div>
+          </div>
+          <div class="room-meta">
+            <span id="room-mode-pill" class="info-pill">1500m 競速賽</span>
+            <button id="btn-copy-invite" class="btn-arcade btn-amber btn-sm">複製邀請連結</button>
+            <button id="btn-leave-room" class="btn-arcade btn-cream btn-sm">離開房間</button>
+          </div>
+        </div>
+
+        <div id="room-players-list" class="room-players-grid"></div>
+
+        <div class="room-footer">
+          <button id="btn-mp-ready" class="btn-arcade btn-green">準備就緒</button>
+          <button id="btn-mp-start" class="btn-arcade btn-red hidden">房主開始倒數</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop & Characters Modal -->
+  <div id="modal-shop" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <img src="assets/icon-coin.png" alt="商店" class="modal-icon" />
+          <h2>角色與道具商店</h2>
+        </div>
+        <div class="shop-header-right">
+          <div class="stat-pill coin-pill">
+            <img src="assets/icon-coin.png" alt="金幣" class="pill-icon" />
+            <span id="shop-coins" class="stat-value">0</span>
+          </div>
+          <button class="modal-close" data-close="modal-shop">關閉</button>
+        </div>
+      </div>
+
+      <h3 class="section-heading">選擇跑者</h3>
+      <div id="shop-char-grid" class="char-grid"></div>
+
+      <h3 class="section-heading">道具升級與滑板補充</h3>
+      <div id="shop-upgrade-grid" class="upgrade-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="modal-backdrop hidden">
+    <div class="modal-card modal-narrow">
+      <h2>遊戲已暫停</h2>
+      <p class="modal-sub">喘口氣，準備好隨時回到鐵道繼續奔馳。</p>
+      <div class="stack-btns">
+        <button id="btn-resume" class="btn-arcade btn-green">繼續跑酷</button>
+        <button id="btn-restart-pause" class="btn-arcade btn-amber">重新開始</button>
+        <button id="btn-quit-home" class="btn-arcade btn-cream">返回主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result / Podium Modal -->
+  <div id="modal-result" class="modal-backdrop hidden">
+    <div class="modal-card modal-narrow">
+      <img src="assets/icon-trophy.png" alt="結算" class="result-trophy" />
+      <h2 id="result-title">跑酷結算</h2>
+      <p id="result-subtitle" class="modal-sub"></p>
+
+      <div id="result-stats" class="result-stats-grid">
+        <div class="res-stat">
+          <div class="res-label">本次分數</div>
+          <div id="res-score" class="res-val">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="res-label">奔跑距離</div>
+          <div id="res-dist" class="res-val">0 m</div>
+        </div>
+        <div class="res-stat">
+          <div class="res-label">獲得金幣</div>
+          <div id="res-coins" class="res-val">0</div>
+        </div>
+      </div>
+
+      <div id="result-rankings" class="rankings-list hidden"></div>
+
+      <div class="stack-btns">
+        <button id="btn-play-again" class="btn-arcade btn-red">再玩一場</button>
+        <button id="btn-result-home" class="btn-arcade btn-cream">返回主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/seeded-rng.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
