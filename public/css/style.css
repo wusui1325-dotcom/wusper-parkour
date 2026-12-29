@@ -1085,3 +1085,64 @@ html, body {
   .char-grid { grid-template-columns: repeat(2, 1fr); }
   .upgrade-grid { grid-template-columns: 1fr; }
 }
+
+/* Event Callout Banner */
+.hud-banner {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--amber);
+  color: var(--white);
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 rgba(31, 42, 55, 0.35);
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  z-index: 15;
+  animation: bannerPop 0.22s ease-out;
+}
+
+@keyframes bannerPop {
+  from { transform: translateX(-50%) scale(0.75); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* Live Multiplayer Standings Mini-Board */
+.race-standings {
+  position: fixed;
+  top: 76px;
+  right: 18px;
+  width: 196px;
+  background: rgba(255, 249, 238, 0.92);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 0 rgba(31, 42, 55, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 12;
+}
+
+.rs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 6px;
+  border-radius: 8px;
+}
+
+.rs-row.me {
+  background: #ffe9b8;
+  color: var(--ink);
+}
+
+.rs-gap {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}

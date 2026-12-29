@@ -41,6 +41,16 @@
   const show = (el) => el.classList.remove('hidden');
   const hide = (el) => el.classList.add('hidden');
 
+  let bannerTimer = null;
+  function showHudBanner(text) {
+    const el = $('hud-banner');
+    if (!el) return;
+    el.textContent = text;
+    show(el);
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => hide(el), 1600);
+  }
+
   // Active engine(s)
   let engine = null;
   let splitEngines = [];
@@ -105,6 +115,7 @@
 
     if (config.mode === 'race' || config.mode === 'ai' || config.mode === 'survival') {
       show($('race-bar'));
+      show($('race-standings'));
       $('race-mode-tag').textContent =
         config.mode === 'survival' ? '無盡生存淘汰賽' : `${config.targetDistance || 1500}m 競速賽`;
       if (config.mode === 'race' || config.mode === 'survival') {
@@ -114,6 +125,7 @@
       }
     } else {
       hide($('race-bar'));
+      hide($('race-standings'));
     }
 
     engine = new window.ParkourEngine($('viewport-single'), {
@@ -125,6 +137,7 @@
       playerName: save.name,
       callbacks: {
         onTick: (snap) => updateHud(snap),
+        onBanner: (txt) => showHudBanner(txt),
         onGameOver: (res) => handleGameOver(res),
         onFinish: (res) => handleFinish(res),
         onRaceStumble: (res) => {
@@ -290,6 +303,14 @@
       $('race-rank-badge').textContent = `第 ${myRank} / ${racers.length} 名`;
 
       const maxD = activeMode === 'survival' ? Math.max(500, racers[0].distance + 100) : target;
+      const rsEl = $('race-standings');
+      if (rsEl) {
+        rsEl.innerHTML = racers.slice(0, 4).map((r, idx) => {
+          const diff = r.distance - snap.distance;
+          const gapTxt = r.isMe ? `${r.distance}m` : (diff >= 0 ? `+${diff}m` : `${diff}m`);
+          return `<div class="rs-row ${r.isMe ? 'me' : ''}"><span>#${idx + 1} ${r.name}</span><span class="rs-gap">${gapTxt}</span></div>`;
+        }).join('');
+      }
       $('race-track-line').innerHTML = racers
         .map((r) => {
           const pct = Math.min(100, Math.max(0, (r.distance / maxD) * 100));
@@ -892,6 +913,12 @@
 
   // Auto-open room if ?room=XXXX is present in URL
   const params = new URLSearchParams(window.location.search);
+  const autoStart = params.get('autostart');
+  if (autoStart === 'solo') {
+    startSingleViewportGame({ mode: 'solo', seed: 2026 });
+  } else if (autoStart === 'ai') {
+    startSingleViewportGame({ mode: 'ai', targetDistance: 1500, seed: 2026 });
+  }
   const inviteRoom = params.get('room');
   if (inviteRoom && inviteRoom.length >= 4) {
     show($('modal-mp'));
