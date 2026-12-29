@@ -41,8 +41,11 @@ def cf_request(method, url, token, payload=None, raw_body=None, content_type="ap
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            raw = resp.read().decode("utf-8")
-            return resp.status, json.loads(raw) if raw else {}
+            raw = resp.read().decode("utf-8", errors="replace")
+            try:
+                return resp.status, json.loads(raw) if raw else {}
+            except Exception:
+                return resp.status, {"raw": raw[:200]}
     except urllib.error.HTTPError as e:
         raw = e.read().decode("utf-8", errors="replace")
         try:
@@ -273,6 +276,13 @@ def main():
     deploy_pages(account_id, token, public_dir)
     zone_id = configure_domain_and_dns(account_id, token)
     deploy_worker_and_routes(account_id, zone_id, token, worker_path)
+    st_p, pres = cf_request(
+        "POST",
+        f"https://api.cloudflare.com/client/v4/zones/{zone_id}/purge_cache",
+        token,
+        {"purge_everything": True},
+    )
+    print(f"Purged Cloudflare zone cache: {st_p} {pres.get('success')}")
     print(f"ALL DONE! Live at https://{DOMAIN}")
 
 
